@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36">
+  <diagram id="10a91c8b-09ff-31b1-d368-03940ed4cc9e" name="Page-1">
+    <mxGraphModel dx="2019" dy="1973" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" background="none" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нина, бабушка&#xa;1948" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Владимир, дедушка&#xa;1945" vertex="1">
+          <mxGeometry height="60" width="120" x="680" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-3" edge="1" parent="1" source="CXIKBguCr8Vaie6ctOoO-1" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="CXIKBguCr8Vaie6ctOoO-2" value="Брак: 1968">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-4" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-5">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="90" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Наталья, мать&#xa;1975" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Иван, дядя&#xa;1970" vertex="1">
+          <mxGeometry height="60" width="120" x="680" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-7" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-6">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="840" y="90" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Сергей, отец&#xa;1973" vertex="1">
+          <mxGeometry height="60" width="120" x="1680" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Сергей, бывший муж матери&#xa;1972" vertex="1">
+          <mxGeometry height="60" width="120" x="1080" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-11" edge="1" parent="1" source="CXIKBguCr8Vaie6ctOoO-10" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="CXIKBguCr8Vaie6ctOoO-5" value="Брак: 1995&#xa;Развод: 2001">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-12" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-13">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1040" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CXIKBguCr8Vaie6ctOoO-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Дмитрий, единоутробный брат&#xa;1996" vertex="1">
+          <mxGeometry height="60" width="120" x="980" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=3;" value="Никита&#xa;2005" vertex="1">
+          <mxGeometry height="60" width="120" x="1360" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Арсений, родной брат&#xa;2007" vertex="1">
+          <mxGeometry height="60" width="120" x="1560" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-3" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-1">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1520" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Петр, прадедушка&#xa;1920 - 1990" vertex="1">
+          <mxGeometry height="60" width="120" x="640" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Анна, прабабушка&#xa;1922 - 1995" vertex="1">
+          <mxGeometry height="60" width="120" x="460" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-8" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-7" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-5" value="Брак: 1940">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-9" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-2">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="550" y="-50" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Олег, отчим&#xa;1978" vertex="1">
+          <mxGeometry height="60" width="120" x="1280" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Николай, дедушка&#xa;1946" vertex="1">
+          <mxGeometry height="60" width="120" x="1580" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ольга, бабушка&#xa;1949" vertex="1">
+          <mxGeometry height="60" width="120" x="1780" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-15" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-14" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-13" value="Брак: 1970">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-16" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-8">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1740" y="90" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Виктор, отец отчима&#xa;1950 - 2008" vertex="1">
+          <mxGeometry height="60" width="120" x="1180" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нина, мать отчима&#xa;1952" vertex="1">
+          <mxGeometry height="60" width="120" x="1380" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-19" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-18" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-17" value="Брак: 1972">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-20" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-10">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1340" y="90" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-21" edge="1" parent="1" source="CXIKBguCr8Vaie6ctOoO-5" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-10" value="Брак: 2018">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="215" />
+              <mxPoint x="1040" y="150" />
+              <mxPoint x="1240" y="150" />
+              <mxPoint x="1240" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-22" edge="1" parent="1" source="CXIKBguCr8Vaie6ctOoO-5" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;" target="CXIKBguCr8Vaie6ctOoO-8" value="Брак: 2003&#xa;Развод: 2015">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="200" />
+              <mxPoint x="1020" y="140" />
+              <mxPoint x="1520" y="140" />
+              <mxPoint x="1520" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-24" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-2">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1520" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Мария, двоюродная бабушка&#xa;1948 - 2015" vertex="1">
+          <mxGeometry height="60" width="120" x="480" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-26" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-25">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="640" y="-50" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Юрий, муж дв. бабушки&#xa;1945 - 2010" vertex="1">
+          <mxGeometry height="60" width="120" x="280" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-28" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-27" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-25" value="Брак: 1971">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Тамара, двоюродная тетя&#xa;1972" vertex="1">
+          <mxGeometry height="60" width="120" x="380" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Вадим, муж дв. тети&#xa;1970" vertex="1">
+          <mxGeometry height="60" width="120" x="180" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Александр, троюродный брат&#xa;1999" vertex="1">
+          <mxGeometry height="60" width="120" x="260" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-32" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-30" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-29" value="Брак: 1998">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-33" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-31">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-34" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="2acb1iml8fNMcSRyfAlD-29">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="90" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Екатерина, бывшая жена брата&#xa;1997" vertex="1">
+          <mxGeometry height="60" width="120" x="780" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Валерия, жена брата&#xa;1998" vertex="1">
+          <mxGeometry height="60" width="120" x="1170" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-37" edge="1" parent="1" source="2acb1iml8fNMcSRyfAlD-35" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="CXIKBguCr8Vaie6ctOoO-13" value="Брак: 2017&#xa;Развод: 2020">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+        <mxCell id="2acb1iml8fNMcSRyfAlD-38" edge="1" parent="1" source="CXIKBguCr8Vaie6ctOoO-13" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;labelBackgroundColor=#ffffff;" target="2acb1iml8fNMcSRyfAlD-36" value="Брак: 2022">
+          <mxGeometry height="50" relative="1" width="50" as="geometry" />
+        </mxCell>
+
+        <!-- New Members -->
+        <!-- София (дочь Дмитрия и Екатерины) -->
+        <mxCell id="new-P24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="София, племянница&#xa;2018" vertex="1">
+          <mxGeometry height="60" width="120" x="830" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E24" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="new-P24">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="940" y="370" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Михаил (сын Дмитрия и Валерии) -->
+        <mxCell id="new-P25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Михаил, племянник&#xa;2024" vertex="1">
+          <mxGeometry height="60" width="120" x="1075" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E25" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="new-P25">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1135" y="370" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Алина (жена Арсения) -->
+        <mxCell id="new-P26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Алина, жена брата&#xa;2008" vertex="1">
+          <mxGeometry height="60" width="120" x="1760" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E26" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" source="2acb1iml8fNMcSRyfAlD-2" target="new-P26" value="Брак: 2024">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Егор (сын Арсения и Алины) -->
+        <mxCell id="new-P27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Егор, племянник&#xa;2025" vertex="1">
+          <mxGeometry height="60" width="120" x="1660" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E27" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="new-P27">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="370" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Родители Нины (бабушки) -->
+        <mxCell id="new-P29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Алексей, прадедушка&#xa;1925 - 1998" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="new-P30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Галина, прабабушка&#xa;1928 - 2005" vertex="1">
+          <mxGeometry height="60" width="120" x="1060" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E29" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" source="new-P29" target="new-P30" value="Брак: 1946">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E30" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="CXIKBguCr8Vaie6ctOoO-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="970" y="-50" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Дарья (дочь Тамары и Вадима) -->
+        <mxCell id="new-P31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Дарья, троюродная сестра&#xa;2002" vertex="1">
+          <mxGeometry height="60" width="120" x="420" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="new-E31" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=oval;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="new-P31">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
