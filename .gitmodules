@@ -22,10 +22,10 @@
 	url = https://github.com/s4dnex/web-lab3.git
 [submodule "web-lab4-front"]
 	path = web/lab4-front
-	url = https://github.com/s4dnex/web-lab4-front
+	url = https://github.com/s4dnex/web-lab4-front.git
 [submodule "web-lab4-back"]
 	path = web/lab4-back
-	url = https://github.com/s4dnex/web-lab4-back
+	url = https://github.com/s4dnex/web-lab4-back.git
 [submodule "csa-lab3-acc32"]
 	path = csa/lab3-acc32
 	url = https://github.com/s4dnex/csa-lab3-acc32.git
@@ -44,3 +44,6 @@
 [submodule "csa-lab4"]
 	path = csa/lab4
 	url = https://github.com/s4dnex/csa-lab4.git
+[submodule "model-lab1"]
+	path = model/lab1
+	url = https://github.com/s4dnex/model-lab1.git
