@@ -1,0 +1,91 @@
+
+
+              GPSS World Simulation Report - lab1.140.1
+
+
+                   Monday, November 02, 2026 12:36:36  
+
+           START TIME           END TIME  BLOCKS  FACILITIES  STORAGES
+                0.000           1624.002    10        0          1
+
+
+              NAME                       VALUE  
+          BUF1                        10020.000
+          CLOSEERROR                  UNSPECIFIED
+          ERL_B                       10017.000
+          ERRORCODES                  10021.000
+          E_BUF                          10.000
+          FILEID                      UNSPECIFIED
+          FILENAME                    UNSPECIFIED
+          FILEPOSITION                10022.000
+          GETRANDOMNUMBERFROMFILE     10001.000
+          HYPER1                      10000.000
+          K_SERV                          1.000
+          LINEFROMFILE                UNSPECIFIED
+          OPENERROR                   UNSPECIFIED
+          QQ                              0.488
+          RN_A                           20.000
+          RN_B                          553.000
+          RN_ERL1                        31.000
+          RN_ERL2                       125.000
+          RN_H                           91.000
+          TT_1                          146.120
+          TT_2                          106.290
+          TU_BUF                      10019.000
+          TU_UZEL                     10018.000
+          T_A                           125.720
+          T_A_MAX                       251.440
+          T_A_MIN                             0
+          T_B                            62.860
+          UZEL                        10004.000
+          ZYX                            10.000
+
+
+ LABEL              LOC  BLOCK TYPE     ENTRY COUNT CURRENT COUNT RETRY
+                    1    GENERATE            11             0       0
+                    2    TEST                11             0       0
+                    3    QUEUE               11             0       0
+                    4    ENTER               11             1       0
+                    5    DEPART              10             0       0
+                    6    ADVANCE             10             0       0
+                    7    LEAVE               10             0       0
+                    8    TABULATE            10             0       0
+                    9    TERMINATE           10             0       0
+ZYX                10    TERMINATE            0             0       0
+
+
+QUEUE              MAX CONT. ENTRY ENTRY(0) AVE.CONT. AVE.TIME   AVE.(-0) RETRY
+ BUF1                1    1     11      6     0.105     15.567     34.248   0
+
+
+STORAGE            CAP. REM. MIN. MAX.  ENTRIES AVL.  AVE.C. UTIL. RETRY DELAY
+ UZEL                1    0   0     1       11   1    0.333  0.333    0    0
+
+
+TABLE              MEAN    STD.DEV.       RANGE           RETRY FREQUENCY CUM.%
+ TU_UZEL          70.018   35.224                           0
+                                       _  -       20.000             1    10.00
+                                  20.000  -       40.000             1    20.00
+                                  40.000  -       60.000             1    30.00
+                                  60.000  -       80.000             3    60.00
+                                  80.000  -      100.000             3    90.00
+                                 100.000  -      120.000             0    90.00
+                                 120.000  -      140.000             1   100.00
+ TU_BUF           16.014   28.439                           0
+                                       _  -       10.000             6    60.00
+                                  10.000  -       20.000             2    80.00
+                                  20.000  -       30.000             0    80.00
+                                  30.000  -       40.000             0    80.00
+                                  40.000  -       50.000             0    80.00
+                                  50.000  -       60.000             1    90.00
+                                  60.000  -       70.000             0    90.00
+                                  70.000  -       80.000             0    90.00
+                                  80.000  -       90.000             1   100.00
+
+
+CEC XN   PRI          M1      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+    11    0        1612.904     11      4      5
+
+
+FEC XN   PRI         BDT      ASSEM  CURRENT  NEXT  PARAMETER    VALUE
+    12    0        1645.570     12      0      1
