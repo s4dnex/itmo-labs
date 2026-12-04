@@ -1,7 +1,5 @@
 import math
 
-import numpy as np
-
 
 class Vector:
     """Трехмерный вектор с координатами x, y, z."""
@@ -43,16 +41,16 @@ class Vector:
 
 
 class LightSource:
-    def __init__(self, x: float, y: float, z: float, intensity: float, spectrum: np.ndarray,
+    def __init__(self, x: float, y: float, z: float, intensity: float, spectrum: list[float],
                  direction: Vector = Vector(0.0, 0.0, -1.0)):
         self.position = Vector(x, y, z)  # позиция источника, мм
         self.intensity = intensity  # сила излучения вдоль оси, Вт/ср
         self.spectrum = spectrum  # спектрограмма излучения C(λ)
         self.direction = direction.normalize()  # единичный вектор направления освещения
 
-    def spectral_intensity(self) -> np.ndarray:
+    def spectral_intensity(self) -> list[float]:
         """Спектральная сила излучения вдоль оси I(λ) = I0 * C(λ), Вт/(ср*нм)."""
-        return self.intensity * self.spectrum
+        return [self.intensity * value for value in self.spectrum]
 
 
 class Camera:
@@ -84,72 +82,100 @@ class Camera:
                 + self.right * u + self.up * v)
 
 
-def look_at_angles(viewer: Vector, target: Vector) -> tuple[float, float]:
-    """Углы (yaw, pitch) в градусах, при которых наблюдатель смотрит на точку target."""
-    direction = target - viewer
-    horizontal = math.hypot(direction.x, direction.y)
-    yaw = math.degrees(math.atan2(direction.x, direction.y))
-    pitch = math.degrees(math.atan2(direction.z, horizontal))
-    return yaw, pitch
-
-
-def light_factors(point: Vector, normal: Vector, lights: list[LightSource]) -> list[float]:
+def illumination_geometry(point: Vector, normal: Vector, light: LightSource) -> tuple[float, float, float]:
     """
     point  - точка на сфере, мм
     normal - единичная нормаль к сфере в этой точке
-    lights - список источников света
-    Для каждого источника возвращает геометрический множитель g = cos(theta) * cos(sigma) / (pi * R^2), 1/м^2.
-
-    Спектральная освещенность от источника E(λ) = I(λ) * cos(theta) * cos(sigma) / R^2,
-    спектральная яркость ламбертовской сферы L(λ) = 1/pi * sum(E_i(λ) * kd(λ)) = kd(λ) * sum(g_i * I_i(λ)).
+    Возвращает:
+      cos_theta - косинус угла между осью источника и направлением на точку: I(λ, theta) = I0 * C(λ) * cos(theta),
+      cos_sigma - косинус угла между нормалью и направлением на источник,
+      distance  - расстояние R от источника до точки, м.
     """
-    factors: list[float] = []
-
-    for light in lights:
-        # s - вектор от источника к точке: s = P - P_L
-        light_to_point = point - light.position
-        distance = light_to_point.length()  # мм
-
-        # сила излучения в направлении точки: I = I0 * cos(theta)
-        cos_theta = light_to_point.dot(light.direction) / distance
-
-        # угол между нормалью и направлением на источник
-        to_light = (light.position - point).normalize()
-        cos_sigma = to_light.dot(normal)
-
-        if cos_theta <= 0 or cos_sigma <= 0:
-            # назад источник не светит, либо точка на обратной стороне сферы относительно источника
-            factors.append(0.0)
-            continue
-
-        distance_m = distance / 1000.0  # мм в м
-        factors.append(cos_theta * cos_sigma / (math.pi * distance_m ** 2))
-
-    return factors
+    # s - вектор от источника к точке: s = P - P_L
+    light_to_point = point - light.position
+    cos_theta = light_to_point.dot(light.direction) / light_to_point.length()
+    cos_sigma = (light.position - point).normalize().dot(normal)
+    distance = light_to_point.length() / 1000.0  # мм в м
+    return cos_theta, cos_sigma, distance
 
 
-def spectral_luminance(factors: np.ndarray, lights: list[LightSource], reflectance: np.ndarray) -> np.ndarray:
+def spectral_luminance(point: Vector, normal: Vector, lights: list[LightSource],
+                       reflectance: list[float]) -> list[float]:
     """
-    factors     - геометрические множители источников, массив (число источников, ...)
     reflectance - спектральный коэффициент диффузного отражения сферы kd(λ)
-    Возвращает спектральную яркость L(λ), массив (..., число длин волн), Вт/(м^2*ср*нм).
+
+    Спектральная освещенность от источника E_i(λ) = I0_i * C_i(λ) * cos(theta_i) * cos(sigma_i) / R_i^2,
+    спектральная яркость ламбертовской сферы L(λ) = kd(λ) / pi * sum(E_i(λ)), Вт/(м^2*ср*нм).
     """
-    intensities = np.array([light.spectral_intensity() for light in lights],
-                           dtype=np.float32).reshape(len(lights), len(reflectance))
-    luminance = np.tensordot(factors, intensities, axes=(0, 0))  # sum(g_i * I_i(λ))
-    luminance *= reflectance.astype(np.float32)
+    luminance = [0.0] * len(reflectance)
+    for light in lights:
+        cos_theta, cos_sigma, distance = illumination_geometry(point, normal, light)
+        if cos_theta <= 0 or cos_sigma <= 0:
+            continue  # назад источник не светит, либо точка на обратной стороне сферы относительно источника
+        for index in range(len(reflectance)):
+            illuminance = light.intensity * light.spectrum[index] * cos_theta * cos_sigma / distance ** 2
+            luminance[index] += reflectance[index] / math.pi * illuminance
     return luminance
 
 
-def rgb_luminance(factors: np.ndarray, lights_rgb: np.ndarray, reflectance_rgb: np.ndarray) -> np.ndarray:
+def rgb_luminance(point: Vector, normal: Vector, lights: list[LightSource],
+                  lights_rgb: list[list[float]], reflectance_rgb: list[float]) -> list[float]:
     """
-    Расчет по RGB сцене: та же формула, но вместо спектров - три компоненты R, G, B.
-    factors         - геометрические множители источников, массив (число источников, ...)
-    lights_rgb      - RGB силы излучения источников, массив (число источников, 3)
+    Расчет по RGB сцене: та же формула, но вместо спектров - три компоненты R, G, B:
+        E_i = RGB_i * cos(theta_i) * cos(sigma_i) / R_i^2,  RGB = kd_RGB / pi * sum(E_i).
+    lights_rgb      - RGB силы излучения источников (цвет I0 * C(λ))
     reflectance_rgb - RGB коэффициент диффузного отражения сферы
-    Возвращает RGB яркость, массив (..., 3).
     """
-    return np.tensordot(factors, lights_rgb.reshape(len(factors), 3), axes=(0, 0)) * reflectance_rgb
+    luminance = [0.0, 0.0, 0.0]
+    for light, light_rgb in zip(lights, lights_rgb):
+        cos_theta, cos_sigma, distance = illumination_geometry(point, normal, light)
+        if cos_theta <= 0 or cos_sigma <= 0:
+            continue  # назад источник не светит, либо точка на обратной стороне сферы относительно источника
+        for channel in range(3):
+            illuminance = light_rgb[channel] * cos_theta * cos_sigma / distance ** 2
+            luminance[channel] += reflectance_rgb[channel] / math.pi * illuminance
+    return luminance
+
+
+def spectral_image(sphere_points: list[list[Vector | None]],
+                   center: Vector,
+                   lights: list[LightSource],
+                   reflectance: list[float]) -> list[list[list[float]]]:
+    """
+    Спектральное изображение (в памяти, в абсолютных единицах): спектральная яркость L(λ) каждого пикселя.
+    sphere_points - точка сферы для каждого пикселя (результат render)
+    """
+    zero_spectrum = [0.0] * len(reflectance)  # один общий список для всех пикселей без сферы
+    image: list[list[list[float]]] = []
+    for points_row in sphere_points:
+        row: list[list[float]] = []
+        for point in points_row:
+            if point is None:
+                row.append(zero_spectrum)  # в пиксель не попадает сфера
+            else:
+                normal = (point - center).normalize()
+                row.append(spectral_luminance(point, normal, lights, reflectance))
+        image.append(row)
+    return image
+
+
+def rgb_image(sphere_points: list[list[Vector | None]],
+              center: Vector,
+              lights: list[LightSource],
+              lights_rgb: list[list[float]],
+              reflectance_rgb: list[float]) -> list[list[list[float]]]:
+    """RGB изображение (в абсолютных единицах), рассчитанное по RGB сцене."""
+    image: list[list[list[float]]] = []
+    for points_row in sphere_points:
+        row: list[list[float]] = []
+        for point in points_row:
+            if point is None:
+                row.append([0.0, 0.0, 0.0])  # в пиксель не попадает сфера
+            else:
+                normal = (point - center).normalize()
+                row.append(rgb_luminance(point, normal, lights, lights_rgb, reflectance_rgb))
+        image.append(row)
+    return image
 
 
 def find_intersection(viewer: Vector,
@@ -186,16 +212,12 @@ def render(width: float,
            width_resolution: int,
            camera: Camera,
            center: Vector,
-           radius: float,
-           lights: list[LightSource]) -> tuple[np.ndarray, list[list[Vector | None]], float]:
+           radius: float) -> tuple[list[list[Vector | None]], float]:
     """
     Экран перпендикулярен направлению взгляда камеры, его центр лежит на оси взгляда.
-    Через центр каждого пикселя из точки наблюдателя проводится луч,
-    ищется его первое пересечение со сферой и в этой точке считаются геометрические множители источников.
+    Через центр каждого пикселя из точки наблюдателя проводится луч и ищется его первое пересечение со сферой.
 
     Возвращает:
-      factors       - геометрические множители источников, массив (число источников, Hres, Wres)
-                      (0 там, где сферы нет),
       sphere_points - точка сферы для каждого пикселя (None там, где сферы нет),
       height_real   - реальная высота экрана, кратная размеру пикселя.
     """
@@ -204,33 +226,15 @@ def render(width: float,
     height_resolution = int(round(height / pixel_size))
     height_real = height_resolution * pixel_size
 
-    no_light = [0.0] * len(lights)
-    factors: list[list[list[float]]] = []
     sphere_points: list[list[Vector | None]] = []
-
     for row in range(height_resolution):
-        factors_row: list[list[float]] = []
         points_row: list[Vector | None] = []
-
         for col in range(width_resolution):
             # центр пикселя в экранных координатах
             pixel_u = -width / 2 + (col + 0.5) * pixel_size
             pixel_v = height_real / 2 - (row + 0.5) * pixel_size
             pixel = camera.screen_point(pixel_u, pixel_v)
-
-            direction = pixel - viewer
-            point = find_intersection(viewer, direction, center, radius)
-
-            if point is None:
-                factors_row.append(no_light)
-                points_row.append(None)
-            else:
-                normal = (point - center).normalize()
-                factors_row.append(light_factors(point, normal, lights))
-                points_row.append(point)
-
-        factors.append(factors_row)
+            points_row.append(find_intersection(viewer, pixel - viewer, center, radius))
         sphere_points.append(points_row)
 
-    factors_array = np.array(factors, dtype=np.float32).reshape(height_resolution, width_resolution, len(lights))
-    return np.moveaxis(factors_array, 2, 0), sphere_points, height_real
+    return sphere_points, height_real
