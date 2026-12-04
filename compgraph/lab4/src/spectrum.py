@@ -7,6 +7,7 @@ import numpy as np
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 CMF_PATH = os.path.join(DATA_DIR, "CIE_XYZ_1931_10nm.csv")
 BLACK_BODY_PATH = os.path.join(DATA_DIR, "black_body_6500.csv")
+GREEN_SURFACE_PATH = os.path.join(DATA_DIR, "kd_green_500_570.csv")  # зеленая сфера ЛР 3
 
 STEP = 10.0  # шаг по длине волны Δλ, нм
 WAVELENGTHS = list(range(380, 781, 10))  # видимый диапазон 380..780 нм с шагом 10
@@ -123,16 +124,6 @@ def rms(values: list[float]) -> float:
     return math.sqrt(sum(value ** 2 for value in values) / len(values))
 
 
-class RestoredSpectrum:
-    """Спектрограмма, построенная по цвету, и сведения о частных решениях, из которых она получена."""
-
-    def __init__(self, values: list[float], found: int, used: int, method: str):
-        self.values = values  # значения спектрограммы на длинах волн WAVELENGTHS
-        self.found = found  # число найденных допустимых частных решений L
-        self.used = used  # число частных решений, оставшихся после фильтрации
-        self.method = method  # каким способом получена спектрограмма
-
-
 def particular_solutions(weights: list[list[float]], xyz: list[float]) -> list[list[float]]:
     """
     weights - три списка весов: x(λ), y(λ), z(λ) для источников,
@@ -165,9 +156,7 @@ def particular_solutions(weights: list[list[float]], xyz: list[float]) -> list[l
     return solutions
 
 
-def average_solutions(solutions: list[list[float]],
-                      filtered_fraction: float,
-                      max_value: float | None) -> tuple[list[float], int] | None:
+def average_solutions(solutions: list[list[float]], filtered: int) -> list[float]:
     """
     Шаг 4 алгоритма: спектрограмма - сумма частных решений, деленная на их число L:
         φ(λi) = 1/L · sum(φ_l(λi)).
@@ -175,70 +164,34 @@ def average_solutions(solutions: list[list[float]],
     Каждое частное решение точно дает требуемый цвет, поэтому и среднее любого их набора дает его точно.
 
     Фильтрация краевых пиков: решения сортируются по возрастанию максимального значения φ,
-    и последние filtered_fraction · L решений исключаются.
-
-    Если задан max_value (для поверхностей kd(λ) <= 1), то, пока спектрограмма где-то его превышает,
-    исключается решение с наибольшим значением на длине волны максимума.
-
-    Возвращает спектрограмму и число использованных решений или None, если условие max_value не выполнить.
+    и последние filtered решений исключаются из усреднения.
     """
-    if len(solutions) == 0:
-        return None
-    ordered = sorted(solutions, key=max)
-    kept = max(len(ordered) - round(len(ordered) * filtered_fraction), 1)
-    used = ordered[:kept]
-
-    while len(used) > 0:
-        # среднее частных решений на каждой длине волны
-        average = [sum(solution[index] for solution in used) / len(used) for index in range(len(WAVELENGTHS))]
-        peak = average.index(max(average))  # длина волны, где спектрограмма максимальна
-        if max_value is None or average[peak] <= max_value:
-            return average, len(used)
-        # исключается решение, дающее наибольший вклад в превышение
-        used.remove(max(used, key=lambda solution: solution[peak]))
-    return None
+    used = sorted(solutions, key=max)[:len(solutions) - filtered]
+    # среднее частных решений на каждой длине волны
+    return [sum(solution[index] for solution in used) / len(used) for index in range(len(WAVELENGTHS))]
 
 
-def rgb_to_spectrum(rgb: list[float], filtered_fraction: float) -> RestoredSpectrum:
+def light_solutions(rgb: list[float]) -> list[list[float]]:
     """
-    Спектрограмма источника по его цвету: RGB -> XYZ -> решение систем (3) -> спектрограмма (5).
-    RGB - цвет спектральной силы излучения I(λ), результат - I(λ) в тех же единицах.
+    Частные решения для источника по его цвету: RGB -> XYZ -> решение систем (3).
+    RGB - цвет спектральной силы излучения I(λ), решения - I(λ) в тех же единицах.
     """
-    solutions = particular_solutions([X_BAR, Y_BAR, Z_BAR], rgb_to_xyz(rgb))
-    result = average_solutions(solutions, filtered_fraction, None)
-    if result is None:
-        raise ValueError(f"для цвета {rgb} нет неотрицательной спектрограммы")
-    values, used = result
-    return RestoredSpectrum(values, len(solutions), used, "без дополнительных условий")
+    return particular_solutions([X_BAR, Y_BAR, Z_BAR], rgb_to_xyz(rgb))
 
 
-def rgb_to_reflectance(kd_rgb: list[float], illuminant: list[float], filtered_fraction: float) -> RestoredSpectrum:
+def reflectance_solutions(kd_rgb: list[float], illuminant: list[float]) -> list[list[float]]:
     """
-    Спектральный коэффициент отражения kd(λ) по RGB коэффициенту kd = (R_ / R, G_ / G, B_ / B),
+    Частные решения для спектрального коэффициента отражения kd(λ) по RGB коэффициенту kd = (R_ / R, G_ / G, B_ / B),
     заданному относительно опорного белого источника illuminant:
         цвет отраженного света R_ G_ B_ = kd · RGB(illuminant) -> XYZ,
         системы решаются с весами x(λ)·D65(λ), y(λ)·D65(λ), z(λ)·D65(λ).
-
-    Дополнительное условие: kd(λ) <= 1. Если условие kd(λ) <= 1 не удается выполнить исключением решений,
-    используется спектрограмма без этого условия.
     """
     white_rgb = spectrum_to_rgb(illuminant)
     reflected_rgb = [kd_rgb[0] * white_rgb[0], kd_rgb[1] * white_rgb[1], kd_rgb[2] * white_rgb[2]]
     weights = [[X_BAR[index] * illuminant[index] for index in range(len(WAVELENGTHS))],
                [Y_BAR[index] * illuminant[index] for index in range(len(WAVELENGTHS))],
                [Z_BAR[index] * illuminant[index] for index in range(len(WAVELENGTHS))]]
-
-    solutions = particular_solutions(weights, rgb_to_xyz(reflected_rgb))
-    result = average_solutions(solutions, filtered_fraction, 1.0)
-    if result is not None:
-        values, used = result
-        return RestoredSpectrum(values, len(solutions), used, "условие kd(λ) <= 1 выполнено")
-
-    result = average_solutions(solutions, filtered_fraction, None)
-    if result is None:
-        raise ValueError(f"для коэффициента отражения {kd_rgb} нет неотрицательной спектрограммы")
-    values, used = result
-    return RestoredSpectrum(values, len(solutions), used, "условие kd(λ) <= 1 не выполнено")
+    return particular_solutions(weights, rgb_to_xyz(reflected_rgb))
 
 
 def spectral_image_to_rgb(spectral_image: list[list[list[float]]]) -> list[list[list[float]]]:

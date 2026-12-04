@@ -8,14 +8,17 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 from lighting import (Vector, LightSource, Camera, render,
                       spectral_luminance, spectral_image, rgb_luminance, rgb_image)
-from spectrum import (WAVELENGTHS, DATA_DIR, BLACK_BODY_PATH, RestoredSpectrum, load_spectrum, save_spectra,
-                      spectrum_to_rgb, spectral_image_to_rgb, reflectance_to_rgb, rgb_to_spectrum, rgb_to_reflectance,
+from spectrum import (WAVELENGTHS, DATA_DIR, BLACK_BODY_PATH, GREEN_SURFACE_PATH, load_spectrum, save_spectra,
+                      spectrum_to_rgb, spectral_image_to_rgb, reflectance_to_rgb,
+                      light_solutions, reflectance_solutions, average_solutions,
                       luminance_y, energy_luminance, max_abs, rms, to_monitor)
 
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "img")
 TABLE_ROWS = 14  # строк в одном столбце таблицы спектрограммы
 MARK_LENGTH = 15  # длина меток границы половин на изображениях сравнения, пикс
 COMPARISON_NAME = "spectra_comparison"  # имя файлов с результатами сравнения спектрограмм
+# спектрограммы, построенные по цвету: ключ -> название в родительном падеже для сообщений
+SPECTRUM_NAMES = {"light1": "источника 1", "light2": "источника 2", "surface": "сферы"}
 
 IMAGE_TITLES = {"image_1": "image_1: Spectrum -> RGB",
                 "image_2": "image_2: RGB -> RGB",
@@ -121,12 +124,13 @@ def point_info(name: str,
 def restoration_info(name: str,
                      rgb: list[float],
                      restored_rgb: list[float],
-                     restored: RestoredSpectrum,
+                     found: int,
+                     filtered: int,
                      original_values: list[float],
                      restored_values: list[float]) -> str:
     """Сведения о спектрограмме, построенной по цвету."""
     deviation = [restored_values[index] - original_values[index] for index in range(len(WAVELENGTHS))]
-    return (f"  {name}: частных решений найдено {restored.found}, использовано {restored.used} ({restored.method})\n"
+    return (f"  {name}: частных решений найдено {found}, отброшено K = {filtered}, использовано {found - filtered}\n"
             f"      RGB = {format_rgb(rgb)}, RGB построенной спектрограммы = {format_rgb(restored_rgb)}\n"
             f"      отклонение от исходной спектрограммы: макс. {max_abs(deviation):.4f}, "
             f"СКО {rms(deviation):.4f}\n")
@@ -294,13 +298,16 @@ class App:
         self.entries: dict[str, tk.Entry] = {}
         # спектрограммы: ключ -> (имя, значения)
         self.spectra: dict[str, tuple[str, list[float]]] = {
-            "surface": ("kd = 1", [1.0] * len(WAVELENGTHS)),
+            "surface": ("kd_green_500_570", load_spectrum(GREEN_SURFACE_PATH)),
             "light1": ("black_body_6500", self.black_body),
             "light2": ("black_body_6500", self.black_body)}
         # результаты последнего расчета для сохранения
         self.last_images: dict[str, MonitorImage] = {}
         self.last_pairs: list[SpectrumPair] = []
         self.last_info = ""
+        # частные решения, найденные по RGB сцене: ключ -> список решений
+        self.solutions: dict[str, list[list[float]]] = {}
+        self.found_labels: dict[str, tk.Label] = {}  # надписи с числом найденных решений
 
         self.root = tk.Tk()
         self.root.title("ЛР 4. Моделирование цветных изображений")
@@ -321,6 +328,7 @@ class App:
         self.add_entry("center_z", "Центр Z, мм", "800")
         self.add_entry("radius", "Радиус R, мм", "800")
         self.add_spectrum_button("surface", "Спектр отражения kd(λ)")
+        self.add_filtered_entry("surface", "1099")  # 80% от 1374 решений для зеленой сферы ЛР 3
 
         for number, defaults in ((1, ("-4000", "4000", "8000", "2000")), (2, ("4000", "-4000", "7000", "3000"))):
             self.add_section(f"Источник {number}")
@@ -332,6 +340,7 @@ class App:
             self.add_entry(f"light{number}_dir_y", "Направление, y", "0")
             self.add_entry(f"light{number}_dir_z", "Направление, z", "-1")
             self.add_spectrum_button(f"light{number}", "Спектр излучения C(λ)")
+            self.add_filtered_entry(f"light{number}", "1526")  # 80% от 1908 решений для черного тела 6500 K
 
         self.add_section("Наблюдатель")
         self.add_entry("viewer_x", "x0, мм", "0")
@@ -341,9 +350,6 @@ class App:
         self.add_entry("pitch", "Наклон по вертикали, °", "-90")
         self.add_entry("screen_distance", "Расстояние до экрана, мм", "6000")
 
-        self.add_section("Построение спектра по цвету")
-        self.add_entry("filtered_percent", "Отбрасываемые решения K, %", "80")
-
         tk.Button(self.left_frame, text="Рассчитать", command=self.calculate).pack(fill=tk.X, pady=(8, 2))
         tk.Button(self.left_frame, text="Сравнение спектрограмм",
                   command=lambda: show_comparison(self.root, self.last_pairs)).pack(fill=tk.X, pady=2)
@@ -352,7 +358,7 @@ class App:
         # область для вывода изображений: image_1, image_2 (ЛР 3), image_A, их сравнение и спектрограммы
         self.figure = Figure(figsize=(10, 6.5))
         grid = self.figure.add_gridspec(2, 3, left=0.01, right=0.99, top=0.95, bottom=0.08,
-                                        wspace=0.05, hspace=0.15)
+                                        wspace=0.15, hspace=0.15)
         self.image_axes = {"image_1": self.figure.add_subplot(grid[0, 0]),
                            "image_2": self.figure.add_subplot(grid[0, 1]),
                            "image_A": self.figure.add_subplot(grid[0, 2]),
@@ -384,11 +390,43 @@ class App:
         tk.Label(row, text=text, width=26, anchor="w").pack(side=tk.LEFT)
         tk.Button(row, text="Таблица", command=lambda: self.edit_spectrum(key, text)).pack(side=tk.LEFT)
 
+    def add_filtered_entry(self, key: str, default: str) -> None:
+        """Поле ввода числа отбрасываемых решений K и справа от него число найденных частных решений."""
+        row = tk.Frame(self.left_frame)
+        row.pack(fill=tk.X)
+        tk.Label(row, text="Отбрасываемые решения K", width=26, anchor="w").pack(side=tk.LEFT)
+        entry = tk.Entry(row, width=10)
+        entry.insert(0, default)
+        entry.pack(side=tk.LEFT)
+        self.entries[f"{key}_filtered"] = entry
+        label = tk.Label(row, text="из -", anchor="w")
+        label.pack(side=tk.LEFT, padx=(4, 0))
+        self.found_labels[key] = label
+
+    def find_solutions(self) -> None:
+        """
+        Частные решения по RGB сцене, полученной из текущей спектральной сцены,
+        число найденных решений выводится справа от поля ввода K.
+        """
+        for number in (1, 2):
+            intensity = self.get_float(f"light{number}_intensity")
+            light_rgb = spectrum_to_rgb([intensity * value for value in self.spectra[f"light{number}"][1]])
+            self.solutions[f"light{number}"] = light_solutions(light_rgb)
+        reflectance_rgb = reflectance_to_rgb(self.spectra["surface"][1], self.black_body)
+        self.solutions["surface"] = reflectance_solutions(reflectance_rgb, self.black_body)
+
+        for key, label in self.found_labels.items():
+            label.config(text=f"из {len(self.solutions[key])}")
+
     def edit_spectrum(self, key: str, text: str) -> None:
         """Окно для задания спектрограммы сферы или источника в табличном виде."""
 
         def apply(values: list[float], name: str) -> None:
             self.spectra[key] = (name, values)
+            try:
+                self.find_solutions()  # спектрограмма изменилась - изменилось и число частных решений
+            except ValueError:
+                pass  # I0 введено неверно, решения будут найдены при расчете
 
         values = self.spectra[key][1]
         if key == "surface":
@@ -418,12 +456,13 @@ class App:
             yaw = self.get_float("yaw")
             pitch = self.get_float("pitch")
             screen_distance = self.get_float("screen_distance")
-            filtered_percent = self.get_float("filtered_percent")
+            # число отбрасываемых решений K для источников и сферы
+            filtered = {key: int(self.entries[f"{key}_filtered"].get()) for key in SPECTRUM_NAMES}
             light_positions = [self.get_vector(f"light{number}") for number in (1, 2)]
             light_intensities = [self.get_float(f"light{number}_intensity") for number in (1, 2)]
             light_directions = [self.get_vector(f"light{number}_dir") for number in (1, 2)]
         except ValueError:
-            self.show_info("Ошибка: все параметры должны быть числами", "red")
+            self.show_info("Ошибка: все параметры должны быть числами, K - целыми числами", "red")
             return
 
         # проверки параметров
@@ -446,9 +485,6 @@ class App:
         if any(direction.length() == 0 for direction in light_directions):
             self.show_info("Ошибка: вектор направления источника не может быть нулевым", "red")
             return
-        if not 0 <= filtered_percent < 100:
-            self.show_info("Ошибка: доля отбрасываемых решений K должна быть не меньше 0% и меньше 100%", "red")
-            return
 
         warnings: list[str] = []
         check_range(warnings, "W", width, 100, 10000)
@@ -466,6 +502,18 @@ class App:
         self.show_info("Идет расчет...")
         self.root.update_idletasks()  # чтобы надпись появилась до начала долгого расчета
 
+        # частные решения по RGB сцене, их число нужно для проверки K
+        self.find_solutions()
+        for key, name in SPECTRUM_NAMES.items():
+            found = len(self.solutions[key])
+            if found == 0:
+                self.show_info(f"Ошибка: для {name} нет неотрицательных частных решений", "red")
+                return
+            if not 0 <= filtered[key] < found:
+                self.show_info(f"Ошибка: число отбрасываемых решений K для {name} должно быть "
+                               f"от 0 до {found - 1} (найдено {found} решений)", "red")
+                return
+
         # исходная спектральная сцена
         reflectance = self.spectra["surface"][1]
         lights = [LightSource(position.x, position.y, position.z, intensity, self.spectra[f"light{number}"][1],
@@ -477,25 +525,21 @@ class App:
         lights_rgb = [spectrum_to_rgb(light.spectral_intensity()) for light in lights]
         reflectance_rgb = reflectance_to_rgb(reflectance, self.black_body)
 
-        # а) RGB сцена -> спектральное представление
-        filtered_fraction = filtered_percent / 100
-        try:
-            restored_intensities = [rgb_to_spectrum(light_rgb, filtered_fraction) for light_rgb in lights_rgb]
-            restored_reflectance = rgb_to_reflectance(reflectance_rgb, self.black_body, filtered_fraction)
-        except ValueError as error:
-            self.show_info(f"Ошибка построения спектра по цвету: {error}", "red")
-            return
-        if max(restored_reflectance.values) > 1:
+        # а) RGB сцена -> спектральное представление: среднее частных решений без K отброшенных
+        restored_intensities = [average_solutions(self.solutions[f"light{number}"], filtered[f"light{number}"])
+                                for number in (1, 2)]
+        restored_reflectance = average_solutions(self.solutions["surface"], filtered["surface"])
+        if max(restored_reflectance) > 1:
             warnings.append(f"Построенный по цвету kd(λ) сферы превышает 1 "
-                            f"(макс. {max(restored_reflectance.values):.4f}): условие kd(λ) <= 1 "
-                            f"не удалось выполнить исключением частных решений")
+                            f"(макс. {max(restored_reflectance):.4f}): условие kd(λ) <= 1 не выполнено, "
+                            f"можно увеличить K для сферы")
         # по цвету строится спектральная сила излучения, спектрограмма источника
         restored_lights = [LightSource(light.position.x, light.position.y, light.position.z, light.intensity,
-                                       [value / light.intensity for value in restored.values], light.direction)
+                                       [value / light.intensity for value in restored], light.direction)
                            for light, restored in zip(lights, restored_intensities)]
         pairs: list[SpectrumPair] = [("Источник 1: C(λ)", "C1", lights[0].spectrum, restored_lights[0].spectrum),
                                      ("Источник 2: C(λ)", "C2", lights[1].spectrum, restored_lights[1].spectrum),
-                                     ("Сфера: kd(λ)", "kd", reflectance, restored_reflectance.values)]
+                                     ("Сфера: kd(λ)", "kd", reflectance, restored_reflectance)]
 
         # трассировка лучей
         camera = Camera(viewer, yaw, pitch, screen_distance)
@@ -518,7 +562,7 @@ class App:
 
         # спектральное представление RGB сцены -> спектральное изображение (в памяти, абс. ед.)
         #    -> RGB (абс. ед.) -> RGB (мониторные ед.)
-        spectral_image_a = spectral_image(sphere_points, center, restored_lights, restored_reflectance.values)
+        spectral_image_a = spectral_image(sphere_points, center, restored_lights, restored_reflectance)
         rgb_image_a = spectral_image_to_rgb(spectral_image_a)
         image_a = to_monitor(rgb_image_a)
 
@@ -529,15 +573,17 @@ class App:
                  f"C(λ) источника 1 - {self.spectra['light1'][0]}; C(λ) источника 2 - {self.spectra['light2'][0]}\n")
 
         # сравнение спектрограмм, построенных по цвету, с исходными
-        text += (f"\nПостроение спектра по цвету (отброшено K = {filtered_percent:g}% частных решений "
-                 f"с наибольшими значениями; опорный источник для kd - черное тело 6500 K):\n")
+        text += ("\nПостроение спектра по цвету (отброшено K частных решений с наибольшими значениями; "
+                 "опорный источник для kd - черное тело 6500 K):\n")
         for number in (1, 2):
-            restored = restored_intensities[number - 1]
-            text += restoration_info(f"Источник {number}", lights_rgb[number - 1], spectrum_to_rgb(restored.values),
-                                     restored, lights[number - 1].spectrum, restored_lights[number - 1].spectrum)
-        text += restoration_info("Сфера kd", reflectance_rgb,
-                                 reflectance_to_rgb(restored_reflectance.values, self.black_body),
-                                 restored_reflectance, reflectance, restored_reflectance.values)
+            key = f"light{number}"
+            text += restoration_info(f"Источник {number}", lights_rgb[number - 1],
+                                     spectrum_to_rgb(restored_intensities[number - 1]),
+                                     len(self.solutions[key]), filtered[key],
+                                     lights[number - 1].spectrum, restored_lights[number - 1].spectrum)
+        text += restoration_info("Сфера kd", reflectance_rgb, reflectance_to_rgb(restored_reflectance, self.black_body),
+                                 len(self.solutions["surface"]), filtered["surface"],
+                                 reflectance, restored_reflectance)
 
         # поиск пикселей сферы с максимальной и минимальной яркостью Y (абс. ед.)
         text += "\nimage_A (координаты в мм, яркость в Вт/(м²·ср)):\n"
@@ -574,14 +620,14 @@ class App:
                   ("Точка 3", center + Vector(-1.0, -1.0, 1.0).normalize() * radius))
         for name, point in points:
             text += point_info(name, point, viewer, center, lights, reflectance, lights_rgb, reflectance_rgb,
-                               restored_lights, restored_reflectance.values)
+                               restored_lights, restored_reflectance)
 
         if len(warnings) > 0:
             text += "\nПредупреждения:\n"
             for warning in warnings:
                 text += "  - " + warning + "\n"
 
-        # self.show_info(text, "red" if len(warnings) > 0 else "black")
+        self.show_info(text, "red" if len(warnings) > 0 else "black")
         self.last_info = text
         self.last_pairs = pairs
         self.last_images = {"image_1": image_1, "image_2": image_2, "image_A": image_a,
