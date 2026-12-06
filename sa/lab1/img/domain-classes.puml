@@ -1,0 +1,96 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty methods
+
+class Company <<entity>> {
+  - name: String
+  - legalDetails: String
+}
+class Team <<entity>> {
+  - name: String
+}
+class Employee <<entity>> {
+  - fullName: String
+  - email: String
+  - role: Role
+  - grade: Grade
+  - techStack: String[0..*]
+  - githubAccount: String[0..1]
+}
+class ProductivityMetric <<entity>> {
+  - date: Date
+  - commits: Integer = 0
+  - pullRequests: Integer = 0
+  - reviews: Integer = 0
+}
+class Vacancy <<entity>> {
+  - title: String
+  - techStack: String[1..*]
+  - city: String
+  - workFormat: String
+  - status: VacancyStatus
+}
+class Task <<entity>> {
+  - statement: String
+  - timeLimit: Integer
+  - memoryLimit: Integer
+}
+class TestCase <<entity>> {
+  - input: String
+  - expectedOutput: String
+}
+class Candidate <<entity>> {
+  - fullName: String
+  - phone: String
+  - email: String
+}
+class Application <<entity>> {
+  - createdAt: Date
+  - status: ApplicationStatus
+  - recommendedScore: Real
+}
+class Questionnaire <<entity>> {
+  - resume: File
+  - motivation: String
+  - workExperience: String
+  - petProjects: String
+}
+class Submission <<entity>> {
+  - language: String
+  - codeSnapshot: String
+  - verdict: Verdict
+  - executionTime: Integer
+  - memoryUsage: Integer
+}
+class HrReview <<entity>> {
+  - scores: Integer[6]
+}
+class Interview <<entity>> {
+  - startsAt: DateTime
+  - link: String
+  - recording: File[0..1]
+  - feedback: String[0..1]
+  - score: Integer[0..1]
+}
+
+Company "1" *-- "1..*" Team
+Team "1" o-- "1..*" Employee : members
+Team "1" -- "1" Employee : leads <
+Employee "1" *-- "0..*" ProductivityMetric
+Team "1" -- "0..*" Vacancy : opens >
+Vacancy "0..*" o-- "1..*" Task : contest
+Task "1" *-- "1..*" TestCase
+Candidate "1" -- "0..*" Application : submits >
+Vacancy "1" -- "0..*" Application
+Application "1" *-- "1" Questionnaire
+Application "1" *-- "0..*" Submission
+Submission "0..*" -- "1" Task
+Application "1" *-- "0..2" HrReview
+HrReview "0..*" -- "1" Employee : writes <
+Application "1" -- "0..1" Interview
+@enduml

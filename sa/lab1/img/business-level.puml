@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Кандидат" as cand
+actor "Team Lead" as tl
+actor "HR" as hr
+actor "Менеджер" as mgr
+actor "Сотрудник" as emp
+
+rectangle "ИТ-компания (бизнес-система)" {
+  usecase/ "Формирование\nсостава команды" as B6
+  usecase/ "Найм технического\nспециалиста" as B1
+  usecase/ "Техническая оценка\nкандидата" as B2
+  usecase/ "Оформление оффера\nи трудоустройство\n<<вручную>>" as B3
+  usecase/ "Адаптация нового\nсотрудника\n<<вручную>>" as B7
+  usecase/ "Внутренняя ротация\nсотрудников" as B5
+  usecase/ "Контроль продуктивности\nперсонала" as B4
+}
+
+cand -- B1
+cand -- B2
+tl -- B6
+tl -- B2
+hr -- B1
+hr -- B3
+hr -- B7
+emp -- B5
+emp -- B4
+mgr -- B4
+
+B1 .> B6 : <<extend>>
+B5 .> B6 : <<extend>>
+B1 ..> B2 : <<include>>
+B1 ..> B3 : <<include>>
+B3 ..> B7 : <<include>>
+@enduml

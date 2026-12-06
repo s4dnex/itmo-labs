@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Системный\nадминистратор" as admin
+actor "Почтовый сервис" as mail <<внешняя система>>
+
+rectangle "Подсистема администрирования" {
+  usecase "UC-19: Мониторинг работоспособности\nкомпонентов системы" as UC19
+  usecase "UC-20: Регистрация новой компании\nна платформе" as UC20
+  usecase "UC-21: Конфигурирование справочников\nи глобальных настроек" as UC21
+}
+
+admin --> UC19
+admin --> UC20
+admin --> UC21
+UC20 --> mail
+@enduml

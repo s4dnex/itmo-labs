@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Кандидат" as cand
+actor "Сотрудник" as emp
+actor "HR" as hr
+actor "Team Lead" as tl
+actor "Менеджер" as mgr
+actor "Системный\nадминистратор" as adm
+
+actor "Таймер" as timer
+actor "Почтовый сервис" as mail <<внешняя система>>
+actor "GitHub API" as gh <<внешняя система>>
+actor "Copyleaks API" as cl <<внешняя система>>
+
+hr -|> emp
+tl -|> emp
+mgr -|> emp
+
+rectangle "Платформа менеджмента технического персонала" {
+  usecase "Работа с вакансиями\nи откликами" as S1
+  usecase "Прохождение\nконтеста" as S2
+  usecase "Проведение\nлайв-кодинга" as S3
+  usecase "Скрининг\nкандидатов" as S4
+  usecase "Подбор кандидатов\nв команду" as S5
+  usecase "Работа с профилем\nи метриками сотрудника" as S8
+  usecase "Аналитика и отчетность\nпо персоналу" as S6
+  usecase "Администрирование\nплатформы" as S7
+}
+
+cand --> S1
+cand --> S2
+cand --> S3
+tl --> S3
+tl --> S5
+tl --> S2
+hr --> S4
+emp --> S8
+mgr --> S6
+adm --> S7
+timer --> S8
+
+S2 --> cl
+S8 --> gh
+S3 --> mail
+S4 --> mail
+S7 --> mail
+@enduml

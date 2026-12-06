@@ -1,0 +1,50 @@
+@startuml
+skinparam roundcorner 4
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam packageTitleAlignment left
+
+node "Client" <<device>> {
+    node "Browser" <<executionEnvironment>> {
+        artifact "Vue.js" as VueClient <<artifact>>
+    }
+}
+
+node "Application Server" <<device>> as AppServer {
+    node "Nginx" <<executionEnvironment>> {
+        artifact "Vue Static" as VueStatic <<artifact>>
+    }
+    
+    node "JVM" <<executionEnvironment>> {
+        artifact "Spring Boot" as SpringApp <<artifact>>
+    }
+    
+    database "PostgreSQL" as Postgres
+}
+
+node "Object Storage Server" <<device>> as S3Server {
+    node "Garage (S3)" <<executionEnvironment>> as ObjectStorage
+}
+
+node "Runner Server [1..*]" <<device>> as RunnerServer {
+    node "Task Manager" <<executionEnvironment>> as TaskManager
+    node "Container Manager" <<executionEnvironment>> as ContainerManager
+    
+    node "Runner Container [1..*]" <<executionEnvironment>> as RunnerContainer {
+        artifact "Runner App" as RunnerApp <<artifact>>
+    }
+    
+    ' Container Manager sits side-by-side with Task Manager
+    TaskManager -right-> ContainerManager : Unix Socket
+    ContainerManager --> RunnerContainer
+}
+
+' Communication Paths (Protocols only)
+VueClient -- VueStatic : HTTPS
+VueClient -- SpringApp : HTTPS
+SpringApp -- Postgres : JDBC
+SpringApp -- ObjectStorage : S3 API
+SpringApp -- TaskManager : gRPC
+
+@enduml

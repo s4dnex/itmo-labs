@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "HR" as hr
+actor "Team Lead" as tl
+actor "Почтовый сервис" as mail <<внешняя система>>
+
+rectangle "Подсистема оценки кандидатов" {
+  usecase "UC-16: Настройка формулы расчета\nрекомендательной оценки" as UC16
+  usecase "UC-04: Оценка анкеты кандидата" as UC04
+  usecase "UC-18: Прикрепление кандидата\nк команде" as UC18
+}
+
+tl --> UC16
+hr --> UC04
+hr --> UC18
+UC04 --> mail
+UC18 --> mail
+@enduml

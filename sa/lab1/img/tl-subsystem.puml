@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Team Lead" as tl
+actor "HR" as hr
+
+rectangle "Подсистема подбора сотрудников" {
+  usecase "UC-17: Просмотр состава\nи компетенций команды" as UC17
+  usecase "UC-12: Открытие вакансии\nв команду" as UC12
+  usecase "UC-09: Поиск и фильтрация\nкандидатов" as UC09
+  usecase "UC-11: Принятие финального\nрешения по кандидату" as UC11
+}
+
+tl --> UC17
+tl --> UC12
+tl --> UC09
+tl --> UC11
+UC11 --> hr
+@enduml

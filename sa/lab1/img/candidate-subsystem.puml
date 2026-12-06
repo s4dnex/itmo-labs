@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Кандидат" as cand
+
+rectangle "Подсистема кандидатов" {
+  usecase "UC-05: Поиск и фильтрация\nвакансий" as UC05
+  usecase "UC-01: Отклик на вакансию" as UC01
+  usecase "UC-06: Просмотр статусов откликов\nи истории решений" as UC06
+}
+
+cand --> UC05
+cand --> UC01
+cand --> UC06
+
+UC01 .> UC05 : <<extend>>
+@enduml

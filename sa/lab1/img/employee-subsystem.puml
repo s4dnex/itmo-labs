@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+actor "Сотрудник" as emp
+actor "Team Lead" as tl
+
+rectangle "Подсистема профиля сотрудника" {
+  usecase "UC-22: Просмотр собственных\nметрик продуктивности" as UC22
+  usecase "UC-23: Подача заявки\nна внутренний переход" as UC23
+}
+
+emp --> UC22
+emp --> UC23
+UC23 --> tl
+@enduml
