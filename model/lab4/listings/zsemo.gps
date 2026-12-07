@@ -24,10 +24,10 @@ TU1      TABLE   MP4,10,10,60      ; время пребывания в У1 (u1)
 TU2      TABLE   MP4,5,5,60        ; время пребывания в У2 (u2), с
 TU3      TABLE   MP4,10,10,60      ; время пребывания в У3 (u3), с
 TU4      TABLE   MP4,10,10,60      ; время пребывания в У4 (u4), с
-TW1      QTABLE  q1,10,10,60       ; время ожидания в У1 (w1), с
-TW2      QTABLE  q2,5,5,60         ; время ожидания в У2 (w2), с
-TW3      QTABLE  q3,5,5,60         ; время ожидания в У3 (w3), с
-TW4      QTABLE  q4,5,5,60         ; время ожидания в У4 (w4), с
+TW1      QTABLE  och1,10,10,60     ; время ожидания в У1 (w1), с
+TW2      QTABLE  och2,5,5,60       ; время ожидания в У2 (w2), с
+TW3      QTABLE  och3,5,5,60       ; время ожидания в У3 (w3), с
+TW4      QTABLE  och4,5,5,60       ; время ожидания в У4 (w4), с
 
 * --- ВВОД M ЗАЯВОК В ЗАМКНУТУЮ СЕТЬ (УЗЕЛ «0») ---
          GENERATE ,,,M_jobs        ; создание M циркулирующих заявок при t = 0
@@ -36,10 +36,10 @@ start0   MARK    1                 ; фиксация момента выход�
 
 * --- УЗЕЛ У1 (неэкспоненциальное обслуживание задается параметром serv1) ---
 node1    MARK    4                 ; фиксация входа в У1
-         MARK    3                 ; фиксация входа в очередь q1
-         QUEUE   q1
+         MARK    3                 ; фиксация входа в очередь och1
+         QUEUE   och1
          ENTER   uzel1
-         DEPART  q1
+         DEPART  och1
          ASSIGN  2+,MP3            ; накопление времени ожидания в сети
          ADVANCE (Service1(serv1,b1,101))
          LEAVE   uzel1
@@ -50,9 +50,9 @@ node1    MARK    4                 ; фиксация входа в У1
 * --- УЗЕЛ У2 (p12 = 0.5, p24 = 1.0) ---
 node2    MARK    4
          MARK    3
-         QUEUE   q2
+         QUEUE   och2
          ENTER   uzel2
-         DEPART  q2
+         DEPART  och2
          ASSIGN  2+,MP3
          ADVANCE (exponential(201,0,b2))
          LEAVE   uzel2
@@ -62,9 +62,9 @@ node2    MARK    4
 * --- УЗЕЛ У3 (p13 = 0.3, p34 = 1.0) ---
 node3    MARK    4
          MARK    3
-         QUEUE   q3
+         QUEUE   och3
          ENTER   uzel3
-         DEPART  q3
+         DEPART  och3
          ASSIGN  2+,MP3
          ADVANCE (exponential(301,0,b3))
          LEAVE   uzel3
@@ -74,9 +74,9 @@ node3    MARK    4
 * --- УЗЕЛ У4 (p41 = 1.0) ---
 node4    MARK    4
          MARK    3
-         QUEUE   q4
+         QUEUE   och4
          ENTER   uzel4
-         DEPART  q4
+         DEPART  och4
          ASSIGN  2+,MP3
          ADVANCE (exponential(401,0,b4))
          LEAVE   uzel4
