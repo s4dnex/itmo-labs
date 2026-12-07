@@ -1,0 +1,112 @@
+* =====================================================================
+* Имитационная модель РСеМО (модель М2, вариант А=16 / В=10)
+* Среда моделирования: GPSS World
+* =====================================================================
+
+* --- ПАРАМЕТРЫ ЭКСПЕРИМЕНТА ---
+flow     EQU     1         ; входной поток: 1 - простейший (M), 2 - детерминированный (D)
+serv1    EQU     1         ; закон в У1: 1 - эксп. (M), 2 - Эрланг-2 (E2), 3 - H2 (КВ=2)
+t_a      EQU     55.556    ; средний интервал между заявками 1/lambda, с (пример: rho1 = 0.90)
+b1       EQU     10        ; средняя длительность обслуживания в У1, с
+b2       EQU     12        ; средняя длительность обслуживания в У2, с
+b3       EQU     15.5      ; средняя длительность обслуживания в У3, с
+b4       EQU     25        ; средняя длительность обслуживания в У4, с
+
+* --- КОЛИЧЕСТВО ОБСЛУЖИВАЮЩИХ ПРИБОРОВ В УЗЛАХ ---
+uzel1    STORAGE 1         ; У1: 1 прибор
+uzel2    STORAGE 2         ; У2: 2 прибора
+uzel3    STORAGE 1         ; У3: 1 прибор
+uzel4    STORAGE 3         ; У4: 3 прибора
+
+* --- ТАБЛИЦЫ И ГИСТОГРАММЫ ВРЕМЕНИ ПРЕБЫВАНИЯ И ОЖИДАНИЯ ---
+TU_net   TABLE   M1,100,100,60     ; время пребывания заявки в РСеМО u, с
+TW_net   TABLE   P2,50,50,60       ; суммарное время ожидания в РСеМО w, с
+TU1      TABLE   MP4,10,10,60      ; время пребывания в У1 (u1), с
+TU2      TABLE   MP4,5,5,60        ; время пребывания в У2 (u2), с
+TU3      TABLE   MP4,10,10,60      ; время пребывания в У3 (u3), с
+TU4      TABLE   MP4,10,10,60      ; время пребывания в У4 (u4), с
+TW1      QTABLE  q1,10,10,60       ; время ожидания в У1 (w1), с
+TW2      QTABLE  q2,5,5,60         ; время ожидания в У2 (w2), с
+TW3      QTABLE  q3,5,5,60         ; время ожидания в У3 (w3), с
+TW4      QTABLE  q4,5,5,60         ; время ожидания в У4 (w4), с
+
+* --- ИСТОЧНИК ВХОДЯЩЕГО ПОТОКА ЗАЯВОК (УЗЕЛ «0») ---
+         GENERATE (Arrival(flow,t_a))
+         ASSIGN  2,0               ; обнуление накопленного времени ожидания P2
+
+* --- УЗЕЛ У1 (p10 = 0.2, p12 = 0.5, p13 = 0.3) ---
+node1    MARK    4                 ; фиксация входа в У1
+         MARK    3                 ; фиксация входа в очередь q1
+         QUEUE   q1
+         ENTER   uzel1
+         DEPART  q1
+         ASSIGN  2+,MP3            ; накопление времени ожидания в сети
+         ADVANCE (Service1(serv1,b1,101))
+         LEAVE   uzel1
+         TABULATE TU1
+         TRANSFER .200,,exit0      ; p10 = 0.2 -> выход из РСеМО в «0»
+         TRANSFER .375,,node3      ; p13 / (1 - p10) = 0.375 -> У3, иначе -> У2
+
+* --- УЗЕЛ У2 (p24 = 1.0) ---
+node2    MARK    4
+         MARK    3
+         QUEUE   q2
+         ENTER   uzel2
+         DEPART  q2
+         ASSIGN  2+,MP3
+         ADVANCE (exponential(201,0,b2))
+         LEAVE   uzel2
+         TABULATE TU2
+         TRANSFER ,node4
+
+* --- УЗЕЛ У3 (p34 = 1.0) ---
+node3    MARK    4
+         MARK    3
+         QUEUE   q3
+         ENTER   uzel3
+         DEPART  q3
+         ASSIGN  2+,MP3
+         ADVANCE (exponential(301,0,b3))
+         LEAVE   uzel3
+         TABULATE TU3
+         TRANSFER ,node4
+
+* --- УЗЕЛ У4 (p41 = 1.0) ---
+node4    MARK    4
+         MARK    3
+         QUEUE   q4
+         ENTER   uzel4
+         DEPART  q4
+         ASSIGN  2+,MP3
+         ADVANCE (exponential(401,0,b4))
+         LEAVE   uzel4
+         TABULATE TU4
+         TRANSFER ,node1
+
+* --- ВЫХОД ЗАЯВКИ ИЗ РАЗОМКНУТОЙ СЕТИ (УЗЕЛ «0») ---
+exit0    TABULATE TU_net           ; регистрация времени пребывания в сети
+         TABULATE TW_net           ; регистрация времени ожидания в сети
+         TERMINATE 1
+
+* --- ПРОЦЕДУРЫ ГЕНЕРАЦИИ ПОТОКА И ДЛИТЕЛЬНОСТИ ОБСЛУЖИВАНИЯ ---
+* flow = 1: простейший поток (КВ = 1); flow = 2: детерминированный поток (КВ = 0)
+PROCEDURE Arrival(fkind, amean) BEGIN
+    if (fkind = 2) then return amean;
+    return exponential(10,0,amean);
+END;
+
+PROCEDURE Service1(skind, bmean, gen) BEGIN
+    if (skind = 2) then return exponential(gen,0,bmean/2) + exponential(gen+1,0,bmean/2);
+    if (skind = 3) then return hyper1(gen+2, 0.2, 3.44949#bmean, 0.38763#bmean);
+    return exponential(gen,0,bmean);
+END;
+
+PROCEDURE hyper1(RN_H, qq, tt_1, tt_2) BEGIN
+    if (uniform(RN_H+1,0,1) < qq) then return exponential(RN_H,0,tt_1);
+    else return exponential(RN_H,0,tt_2);
+END;
+
+* --- УПРАВЛЕНИЕ ПРОГОНОМ (ПРОГРЕВ + СТАЦИОНАРНЫЙ РЕЖИМ) ---
+         START   10000,NP          ; пропуск переходного режима (10 000 заявок)
+         RESET                     ; сброс статистики перед основным прогоном
+         START   100000            ; основной прогон (100 000 обслуженных заявок)
