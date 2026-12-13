@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+hide footbox
+
+participant ":ScreeningService" as S
+participant "a: Application" as A
+participant "r: HrReview" as R
+participant "s: Submission" as Sub
+participant "t: Task" as T
+participant "v: Vacancy" as V
+participant ":ScoringStrategy" as St
+
+S -> A : recommendedScore()
+activate A
+loop для каждой из двух оценок HR
+  A -> R : scoreFor(criterion)
+end
+A -> A : contestScore()
+activate A
+loop для каждой задачи контеста
+  A -> A : best = bestSubmissionFor(task)
+  A -> Sub : points()
+  activate Sub
+  Sub -> T : maxPoints()
+  Sub --> A : passed / total · maxPoints
+  deactivate Sub
+end
+deactivate A
+A -> V : scoringStrategy()
+A -> St : score(input)
+St --> A : балл
+A --> S : рекомендательная оценка
+deactivate A
+@enduml

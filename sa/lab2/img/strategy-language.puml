@@ -1,0 +1,57 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class SubmissionJudge {
+  - languages: Map<Language, LanguageStrategy>
+  + judge(submission: Submission): Verdict
+}
+class Sandbox {
+  + exec(cmd: String[], limits: Limits): RunResult
+}
+class Limits <<value>> {
+  + timeMs: Integer
+  + memoryMb: Integer
+}
+interface LanguageStrategy <<interface>> {
+  + dockerImage(): String
+  + compile(source: Path, box: Sandbox): CompileResult
+  + runCommand(): String[]
+  + adjust(limits: Limits): Limits
+}
+class CppStrategy {
+  image: gcc:12
+}
+class PythonStrategy {
+  image: python:3.10
+}
+class JavaStrategy {
+  image: eclipse-temurin:21
+}
+
+SubmissionJudge --> LanguageStrategy : выбирает по submission.language
+SubmissionJudge --> Sandbox
+LanguageStrategy ..> Sandbox
+LanguageStrategy ..> Limits
+LanguageStrategy <|.. CppStrategy
+LanguageStrategy <|.. PythonStrategy
+LanguageStrategy <|.. JavaStrategy
+
+note bottom of CppStrategy
+  g++ -std=c++17 -O2;
+  лимиты без изменений
+end note
+note bottom of PythonStrategy
+  компиляции нет (только
+  py_compile); время × 3
+end note
+note bottom of JavaStrategy
+  javac; время × 2,
+  память + накладные JVM
+end note
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class Questionnaire {
+  - resume: FileKey
+}
+class Submission {
+  - codeSnapshot: FileKey
+}
+class Interview {
+  - recording: FileKey [0..1]
+}
+class FileKey <<value>> {
+  + bucket: String
+  + objectId: UUID
+}
+class FileStorageService <<Pure Fabrication>> {
+  + store(content: InputStream, kind: FileKind): FileKey
+  + open(key: FileKey): InputStream
+  + temporaryUrl(key: FileKey, ttl: Duration): URL
+  + delete(key: FileKey)
+  - validate(content: InputStream, kind: FileKind)
+}
+enum FileKind {
+  RESUME
+  CODE_SNAPSHOT
+  INTERVIEW_RECORDING
+}
+interface ObjectStorageClient <<interface>> {
+  + put(bucket: String, id: UUID, data: InputStream)
+  + get(bucket: String, id: UUID): InputStream
+  + remove(bucket: String, id: UUID)
+}
+class GarageS3Client
+
+Questionnaire --> FileKey
+Submission --> FileKey
+Interview --> FileKey
+FileStorageService ..> FileKey : создает
+FileStorageService ..> FileKind
+FileStorageService --> ObjectStorageClient
+ObjectStorageClient <|.. GarageS3Client
+
+note right of FileKind
+  допустимые файлы:
+  резюме ≤ 5 МБ (PDF, DOCX, PNG, JPG),
+  решение ≤ 2 МБ
+end note
+@enduml

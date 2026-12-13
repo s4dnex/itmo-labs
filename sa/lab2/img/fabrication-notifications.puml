@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class Application
+class Interview
+class Vacancy
+
+class NotificationService <<Pure Fabrication>> {
+  + publish(event: DomainEvent)
+}
+abstract class DomainEvent {
+  + occurredAt: DateTime
+}
+class ApplicationRejected
+class InterviewScheduled
+class ParticipantAbsent
+class DecisionMade
+class EmployeeEnrolled
+
+class TemplateRegistry {
+  + render(event: DomainEvent): Message
+}
+interface NotificationChannel <<interface>> {
+  + send(recipient: User, message: Message)
+}
+class EmailChannel
+class InAppChannel
+
+Application ..> NotificationService : публикует события
+Interview ..> NotificationService
+Vacancy ..> NotificationService
+NotificationService ..> DomainEvent
+DomainEvent <|-- ApplicationRejected
+DomainEvent <|-- InterviewScheduled
+DomainEvent <|-- ParticipantAbsent
+DomainEvent <|-- DecisionMade
+DomainEvent <|-- EmployeeEnrolled
+NotificationService --> TemplateRegistry
+NotificationService --> "1..*" NotificationChannel
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. InAppChannel
+
+note bottom of EmailChannel
+  через внешний
+  почтовый сервис
+end note
+@enduml

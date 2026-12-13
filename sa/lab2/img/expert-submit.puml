@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Кандидат" as C
+participant ":ContestController" as Ctl
+participant "a: Application" as A
+participant "v: Vacancy" as V
+participant "rules: ContestRules" as R
+participant "s: Submission" as Sub
+
+C -> Ctl : отправить решение
+Ctl -> A : submitSolution(task, code, now)
+activate A
+A -> A : canSubmit(task, now)
+activate A
+A -> V : contestRules()
+A -> R : isExpired(contestStartedAt, now)
+A -> A : used = attemptsUsed(task)
+A -> R : attemptsLeft(used)
+deactivate A
+alt лимиты не исчерпаны
+  A -> Sub ** : create(task, code)
+  A --> Ctl : s
+else
+  A --> Ctl : ContestLimitException
+end
+deactivate A
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+skinparam nodesep 25
+
+class Application {
+  - state: ApplicationState
+  + submitSolution(task: Task, code: String): Submission
+  + finishContest()
+  + addReview(review: HrReview)
+  + scheduleInterview(interview: Interview)
+  + completeInterview(feedback: Feedback)
+  + decide(decision: Decision)
+  + enroll()
+  + reject(reason: String)
+  ~ changeState(next: ApplicationState)
+}
+abstract class ApplicationState {
+  + submitSolution(a: Application, task: Task, code: String): Submission
+  + finishContest(a: Application)
+  + addReview(a: Application, review: HrReview)
+  + scheduleInterview(a: Application, i: Interview)
+  + completeInterview(a: Application, f: Feedback)
+  + decide(a: Application, d: Decision)
+  + enroll(a: Application)
+  + reject(a: Application, reason: String)
+}
+note right of ApplicationState
+  Реализация по умолчанию каждой
+  операции бросает
+  IllegalTransitionException
+end note
+class ContestState {
+  + submitSolution(...)
+  + finishContest(...)
+}
+class AwaitingFirstReviewState {
+  + addReview(...)
+  + reject(...)
+}
+class AwaitingSecondReviewState {
+  + addReview(...)
+  + reject(...)
+}
+class ReadyForTeamLeadState {
+  + scheduleInterview(...)
+}
+class InterviewCompletedState {
+  + decide(...)
+}
+class "..." as Other
+
+Application o--> "1" ApplicationState : текущее состояние
+ApplicationState <|-- ContestState
+ApplicationState <|-- AwaitingFirstReviewState
+ApplicationState <|-- AwaitingSecondReviewState
+ApplicationState <|-- ReadyForTeamLeadState
+ApplicationState <|-- InterviewCompletedState
+ApplicationState <|-- Other
+@enduml

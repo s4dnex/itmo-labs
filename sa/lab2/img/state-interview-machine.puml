@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+hide empty description
+
+state "Запланирована" as Scheduled
+state "Ожидание участников" as Waiting
+Waiting : join / зарегистрировать участника
+Waiting : after(5 мин) / напомнить отсутствующему
+state "Активна" as Active
+Active : join / переподключить участника
+Active : edit / разослать изменение
+state "Не состоялась" as Missed
+state "Отменена" as Cancelled
+state "Завершена" as Finished
+state "Запись удалена" as Archived
+
+[*] --> Scheduled : scheduleInterview
+Scheduled --> Waiting : наступило время начала
+Scheduled --> Cancelled : cancel
+Waiting --> Active : подключились оба участника
+Waiting --> Missed : окно интервью истекло
+Active --> Finished : finish
+Finished --> Archived : after(1 месяц)
+Cancelled --> [*]
+Missed --> [*]
+Archived --> [*]
+@enduml

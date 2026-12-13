@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class Employee {
+  - githubAccount: String [0..1]
+}
+class ProductivityMetric {
+  - date: Date
+  - commits: Integer
+  - pullRequests: Integer
+  - reviews: Integer
+}
+class MetricsSyncJob <<Pure Fabrication>> {
+  + runDaily()
+  - syncEmployee(e: Employee, day: Date)
+}
+interface GitHubClient <<interface>> {
+  + activity(account: String, day: Date): GitHubActivity
+}
+class GitHubRestClient {
+  - token: Secret
+  - rateLimiter: RateLimiter
+}
+class EmployeeRepository <<Pure Fabrication>> {
+  + findActiveWithGithub(): List<Employee>
+}
+class MetricRepository <<Pure Fabrication>> {
+  + saveDailySnapshot(m: List<ProductivityMetric>)
+}
+
+MetricsSyncJob --> EmployeeRepository
+MetricsSyncJob --> GitHubClient
+MetricsSyncJob --> MetricRepository
+MetricsSyncJob ..> ProductivityMetric : создает
+GitHubClient <|.. GitHubRestClient
+EmployeeRepository ..> Employee
+MetricRepository ..> ProductivityMetric
+Employee "1" *-- "0..*" ProductivityMetric
+
+note top of MetricsSyncJob
+  запускается таймером
+  ежедневно в 00:00
+end note
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+class ScreeningDispatcher {
+  - reviewerSelection: ReviewerSelectionStrategy
+  - queueOrder: Comparator<Application>
+  + assign(application: Application): Employee
+  + nextFor(hr: Employee): Application [0..1]
+  + setReviewerSelection(s: ReviewerSelectionStrategy)
+}
+interface ReviewerSelectionStrategy <<interface>> {
+  + select(application: Application, eligible: List<Employee>): Employee
+}
+class RoundRobinSelection {
+  - lastIndex: Integer
+}
+class LeastLoadedSelection
+class StackMatchSelection
+
+interface "Comparator<Application>" as Cmp <<interface>> {
+  + compare(a: Application, b: Application): Integer
+}
+class SecondReviewFirstOrder
+class ContestScoreOrder
+
+ScreeningDispatcher --> ReviewerSelectionStrategy : кому отдать
+ScreeningDispatcher --> Cmp : в каком порядке
+ReviewerSelectionStrategy <|.. RoundRobinSelection
+ReviewerSelectionStrategy <|.. LeastLoadedSelection
+ReviewerSelectionStrategy <|.. StackMatchSelection
+Cmp <|.. SecondReviewFirstOrder
+Cmp <|.. ContestScoreOrder
+
+note right of ScreeningDispatcher
+  Инвариант «второй HR отличается
+  от первого» проверяется здесь:
+  стратегия получает уже
+  отфильтрованный список eligible
+end note
+@enduml

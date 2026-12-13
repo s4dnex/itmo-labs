@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+hide empty description
+
+state "Ожидает контеста" as AwaitingContest
+state "Контест" as Contest
+state "Скрининг HR" as Screening {
+  state "Ожидает первой проверки" as Review1
+  state "Ожидает второй проверки" as Review2
+  [*] --> Review1
+  Review1 --> Review2 : addReview
+}
+state "Доступен Team Lead" as ReadyTL
+state "Назначено интервью" as Scheduled
+state "Интервью завершено" as Completed
+state "Отложен" as Postponed
+state "Одобрен" as Approved
+state "Зачислен" as Hired
+state "Отказ" as Rejected
+
+[*] --> AwaitingContest : отклик подан
+AwaitingContest --> Contest : startContest
+Contest --> Contest : submitSolution\n[попытки и время есть]
+Contest --> Screening : finishContest /\nистекло время
+Review2 --> ReadyTL : addReview /\nусреднить оценки
+Screening --> Rejected : reject (HR)
+ReadyTL -down-> Scheduled : scheduleInterview
+Scheduled -down-> Completed : completeInterview
+Completed -down-> Approved : decide(APPROVE)
+Completed -right-> Postponed : decide(POSTPONE)
+Completed -left-> Rejected : decide(REJECT)
+Postponed -up-> ReadyTL : resume
+Approved -down-> Hired : enroll
+Hired --> [*]
+Rejected --> [*]
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+skinparam nodesep 40
+
+class Vacancy {
+  - title: String
+  - scoringStrategy: ScoringStrategy
+  + scoringStrategy(): ScoringStrategy
+}
+class Application {
+  - hrReviews: HrReview [0..2]
+  - submissions: Submission [0..*]
+  + recommendedScore(): Real
+  - toScoringInput(): ScoringInput
+}
+class ScoringInput <<value>> {
+  + hrScores: Map<Criterion, Real>
+  + contestScore: Real
+  + valueOf(c: Criterion): Real
+}
+interface ScoringStrategy <<interface>> {
+  + score(input: ScoringInput): Real
+}
+class WeightedSumStrategy {
+  - weights: Map<Criterion, Real>
+  + score(input: ScoringInput): Real
+}
+class ThresholdStrategy {
+  - weights: Map<Criterion, Real>
+  - minScores: Map<Criterion, Real>
+  + score(input: ScoringInput): Real
+}
+class GeometricMeanStrategy {
+  - weights: Map<Criterion, Real>
+  + score(input: ScoringInput): Real
+}
+
+Application "0..*" --> "1" Vacancy : получает стратегию
+Application ..> ScoringInput : формирует
+Application ..> ScoringStrategy : делегирует расчет
+Vacancy o--> "1" ScoringStrategy
+ScoringStrategy ..> ScoringInput
+ScoringStrategy <|.. WeightedSumStrategy
+ScoringStrategy <|.. ThresholdStrategy
+ScoringStrategy <|.. GeometricMeanStrategy
+
+note bottom of WeightedSumStrategy
+  Σ wᵢ·xᵢ — текущая
+  формула расчета
+end note
+note bottom of ThresholdStrategy
+  0, если критичная метрика
+  ниже порога, иначе Σ wᵢ·xᵢ
+end note
+note bottom of GeometricMeanStrategy
+  Π xᵢ^wᵢ — штраф за
+  провал по одному критерию
+end note
+@enduml

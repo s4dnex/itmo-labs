@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+hide footbox
+
+participant ":ReportService" as RS
+participant "t: Team" as T
+participant "e: Employee" as E
+participant "m: ProductivityMetric" as M
+
+RS -> T : productivity(period)
+activate T
+loop для каждого участника команды
+  T -> E : metricsFor(period)
+  activate E
+  loop для каждого суточного среза
+    E -> M : isWithin(period)
+  end
+  E --> T : сумма коммитов, PR, ревью
+  deactivate E
+end
+T --> RS : TeamProductivity
+deactivate T
+@enduml
